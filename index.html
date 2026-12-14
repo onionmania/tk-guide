@@ -111,10 +111,10 @@ h3{font-size:13px;color:var(--mut);font-weight:700;margin:18px 0 8px}
 .jr li.cur{color:#ffd9d2}
 .jr .n{color:var(--mut);font-size:13px}
 .pf{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
-.pic{width:104px;height:124px;border-radius:14px;overflow:hidden;border:2px solid #f1ecda40;background:#000}
+.pic{width:104px;height:139px;cursor:zoom-in;border-radius:14px;overflow:hidden;border:2px solid #f1ecda40;background:#000}
 .pic svg,.pic img{width:100%;height:100%;display:block;object-fit:cover}
 .pbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.pbtn{position:relative;min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;font-size:13px;cursor:pointer;color:var(--tx)}
+.pbtn{white-space:nowrap;position:relative;min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;font-size:13px;cursor:pointer;color:var(--tx)}
 .pbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .pbtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .stats{margin:14px 0 6px;padding:12px 14px 10px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line)}
@@ -148,6 +148,7 @@ h3{font-size:13px;color:var(--mut);font-weight:700;margin:18px 0 8px}
 .ovemp .big{font-size:17px;padding:0 24px;min-height:56px}
 @media(max-width:700px){.ovbody{grid-template-columns:1fr;overflow:auto}.ovimg .fr{height:34vh;flex:none}}
 .orgb{margin-left:auto}
+#zm{align-items:center;cursor:zoom-out}#zm .zi{height:94%;max-width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:2px solid #f1ecda50;background:#000;margin:auto}#zm .zi img,#zm .zi svg{width:100%;height:100%;display:block;object-fit:cover}
 .foot{font-size:12.5px;color:var(--mut);padding:10px 20px;border-top:1px solid var(--line)}
 nav.tl{grid-column:1;display:flex;align-items:stretch;gap:8px;padding:10px 12px;background:var(--bg);border-top:1px solid var(--line)}
 .nv{flex:none;width:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px;cursor:pointer}
@@ -165,6 +166,7 @@ nav.tl{grid-column:1;display:flex;align-items:stretch;gap:8px;padding:10px 12px;
 <nav class="tl"><button class="nv" id="prev" aria-label="이전 단계">‹</button><div class="strip" id="strip"></div><button class="nv" id="next" aria-label="다음 단계">›</button></nav>
 </div>
 
+<div class="ov hide" id="zm" role="dialog" aria-modal="true" aria-label="인물 그림 크게 보기"></div>
 <div class="ov hide" id="ov" role="dialog" aria-modal="true" aria-label="인물 사진 정리"></div>
 <script>
 {
@@ -347,7 +349,7 @@ function portrait(cid){
 const c=CI[cid],sp=PS[cid]||['#efc9a4','#1f1b18','guan','none','','n'],[skin,hair,hat,beard,sh,brow,bcol]=sp,fc=col(c.f),bc=bcol||hair;
 const rx=sh.includes('w')?25:sh.includes('n')?19.5:22,ry=sh.includes('n')?28:26,ex=sh.includes('e')?[5.4,9]:[3.8,6];
 const eye=brow==='f'?'#120d0a':'#2a1f19';
-let s=`<svg viewBox="0 0 100 124" role="img" aria-label="${c.ko} 그림" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="124" fill="${fc}"/><rect width="100" height="124" fill="#000" opacity=".3"/><circle cx="50" cy="48" r="44" fill="#fff" opacity=".1"/><text x="50" y="92" text-anchor="middle" font-family="Noto Serif KR,serif" font-weight="900" font-size="86" fill="#fff" opacity=".1">${c.hz}</text>`;
+let s=`<svg viewBox="0 0 100 124" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${c.ko} 그림" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="124" fill="${fc}"/><rect width="100" height="124" fill="#000" opacity=".3"/><circle cx="50" cy="48" r="44" fill="#fff" opacity=".1"/><text x="50" y="92" text-anchor="middle" font-family="Noto Serif KR,serif" font-weight="900" font-size="86" fill="#fff" opacity=".1">${c.hz}</text>`;
 s+=`<path d="M4,124 C6,100 26,90 50,90 C74,90 94,100 96,124Z" fill="${fc}"/><path d="M4,124 C6,100 26,90 50,90 C74,90 94,100 96,124Z" fill="#fff" opacity=".16"/>`;
 if(hat==='helm'||hat==='plume')s+=`<ellipse cx="20" cy="100" rx="15" ry="9" fill="#8b9096"/><ellipse cx="80" cy="100" rx="15" ry="9" fill="#8b9096"/><path d="M20,96 q0,-2 0,0M8,100 h24M68,100 h24" stroke="#5d6166" stroke-width="1.2"/>`;
 s+=`<path d="M38,88 L50,110 L62,88" fill="none" stroke="#f1ecda" stroke-width="4.5" stroke-linejoin="round"/>`;
@@ -580,7 +582,7 @@ sideEl.innerHTML=`<div class="ey">${si+1} / ${ST.length} · ${s.y}</div><h2>${s.
 sideEl.addEventListener('click',ev=>{const t=ev.target.closest('[data-char],[data-fly],[data-go],#bk');if(!t)return;if(t.id==='bk'){select(null);return}if(t.dataset.char)select(t.dataset.char);else if(t.dataset.fly)fly(PI[t.dataset.fly].xy,3);else if(t.dataset.go){si=+t.dataset.go;drawStage()}});
 const PIC={};
 const getPic=cid=>{if(PIC[cid]!==undefined)return PIC[cid];let v=null;try{v=localStorage.getItem('sgpic:'+cid)}catch(e){}return PIC[cid]=v};
-sideEl.addEventListener('change',ev=>{const inp=ev.target.closest('#pup');if(!inp||!inp.files[0]||!selC)return;const cid=selC,fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=208;cv.height=248;const x=cv.getContext('2d'),r=Math.max(208/im.width,248/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(208-w)/2,(248-h)/2,w,h);const u=cv.toDataURL('image/jpeg',.82);PIC[cid]=u;try{localStorage.setItem('sgpic:'+cid,u)}catch(e){}if(selC===cid)side()};im.src=fr.result};fr.readAsDataURL(inp.files[0])});
+sideEl.addEventListener('change',ev=>{const inp=ev.target.closest('#pup');if(!inp||!inp.files[0]||!selC)return;const cid=selC,fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=360;cv.height=480;const x=cv.getContext('2d'),r=Math.max(360/im.width,480/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(208-w)/2,(248-h)/2,w,h);const u=cv.toDataURL('image/jpeg',.82);PIC[cid]=u;try{localStorage.setItem('sgpic:'+cid,u)}catch(e){}if(selC===cid)side()};im.src=fr.result};fr.readAsDataURL(inp.files[0])});
 sideEl.addEventListener('click',ev=>{if(ev.target.closest('#pclr')&&selC){PIC[selC]=null;try{localStorage.removeItem('sgpic:'+selC)}catch(e){}side()}});
 function select(cid){selC=cid;closeCard();drawTokens();drawRoutes();drawJourney();side();if(cid&&innerWidth<=900)sideEl.scrollIntoView({behavior:'smooth',block:'start'});if(cid){const J=journey(cid);if(J.length){const xs=J.map(j=>PI[j.pl].xy);fitTo(xs)}}}
 
@@ -633,8 +635,8 @@ new ResizeObserver(()=>{const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.h=vb.w*svg.client
 
 /* ---------- 인물 사진 정리: 사진 여러 장을 고른 뒤 이름을 눌러 짝짓기 ---------- */
 const ov=document.getElementById('ov'),GOF=f=>f==='liu'?'촉':(f==='cao'||f==='jin')?'위':f==='sun'?'오':'군웅';
-let Q=[],qi=0,va=.2,note='';
-const fileToPic=(file,v)=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=208;cv.height=248;const x=cv.getContext('2d'),r=Math.max(208/im.width,248/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(208-w)/2,(248-h)*v,w,h);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.85))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
+let Q=[],qi=0,va=.5,note='';
+const fileToPic=(file,v)=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=360;cv.height=480;const x=cv.getContext('2d'),r=Math.max(360/im.width,480/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(360-w)/2,(480-h)*v,w,h);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.85))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
 const setPic=(cid,u)=>{PIC[cid]=u;try{localStorage.setItem('sgpic:'+cid,u)}catch(e){}};
 function ovRender(){
 const cur=Q[qi],fin=Q.length&&qi>=Q.length,n=CH.filter(c=>getPic(c[0])).length;
@@ -654,6 +656,11 @@ const v=e.target.closest('[data-va]');if(v){va=+v.dataset.va;ovRender();return}
 const nv=e.target.closest('[data-nav]');if(nv){qi=Math.max(0,Math.min(Q.length,qi+ +nv.dataset.nav));ovRender();return}
 const nm=e.target.closest('[data-cid]');if(nm&&Q[qi]){try{setPic(nm.dataset.cid,await fileToPic(Q[qi].file,va));note=CI[nm.dataset.cid].ko+' 저장!'}catch(err){note='이 사진은 읽지 못했어요'}qi++;ovRender()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.contains('hide'))ovClose()});
+
+const zm=document.getElementById('zm');
+sideEl.addEventListener('click',e=>{const pc=e.target.closest('.pic');if(!pc||!selC)return;zm.innerHTML=`<div class="zi">${pc.innerHTML}</div>`;zm.classList.remove('hide')});
+zm.addEventListener('click',()=>zm.classList.add('hide'));
+addEventListener('keydown',e=>{if(e.key==='Escape')zm.classList.add('hide')});
 fit();applyLy();drawStage();
 }
 </script>
