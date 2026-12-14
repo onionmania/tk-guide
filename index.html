@@ -125,6 +125,29 @@ h3{font-size:13px;color:var(--mut);font-weight:700;margin:18px 0 8px}
 .sr b{text-align:right;font-variant-numeric:tabular-nums}
 .stats .tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
 .stats .nt2{font-size:12.5px;color:var(--mut);margin:8px 0 0;line-height:1.5}
+.ov{position:fixed;inset:0;z-index:50;background:#0b100ee8;display:flex;align-items:stretch;justify-content:center;padding:14px}
+.ov.hide{display:none}
+.ovin{width:min(1100px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.ovh{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ovh b{font:900 18px "Noto Serif KR",serif}.ovh .m{color:var(--mut);font-size:14px;flex:1}
+.ovbody{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;padding:14px;overflow:hidden}
+.ovimg{display:flex;flex-direction:column;gap:8px;min-height:0}
+.ovimg .fr{flex:1;min-height:0;background:#000;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.ovimg img{max-width:100%;max-height:100%;object-fit:contain}
+.ovrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.ovrow button,.ovemp .pbtn{min-height:44px}
+.ovrow button{padding:0 14px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer}
+.ovrow button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ovnm{overflow:auto;padding-right:4px}
+.ovnm h4{margin:10px 0 6px;font-size:13px;color:var(--mut)}
+.ovnm .gr{display:flex;flex-wrap:wrap;gap:6px}
+.nmc{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;border-radius:10px;border:1px solid var(--line);background:#ffffff08;cursor:pointer;font-size:15px}
+.nmc img,.nmc i{width:30px;height:34px;border-radius:6px;object-fit:cover;background:#ffffff10;display:inline-block}
+.nmc:active{background:var(--acc)}
+.ovemp{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;color:var(--mut)}
+.ovemp .big{font-size:17px;padding:0 24px;min-height:56px}
+@media(max-width:700px){.ovbody{grid-template-columns:1fr;overflow:auto}.ovimg .fr{height:34vh;flex:none}}
+.orgb{margin-left:auto}
 .foot{font-size:12.5px;color:var(--mut);padding:10px 20px;border-top:1px solid var(--line)}
 nav.tl{grid-column:1;display:flex;align-items:stretch;gap:8px;padding:10px 12px;background:var(--bg);border-top:1px solid var(--line)}
 .nv{flex:none;width:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px;cursor:pointer}
@@ -135,13 +158,14 @@ nav.tl{grid-column:1;display:flex;align-items:stretch;gap:8px;padding:10px 12px;
 @media(max-width:900px){body{overflow:auto;height:auto}.app{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto auto;height:auto}aside{grid-row:3;grid-column:1;border-left:0}nav.tl{grid-row:2}.scroll{overflow:visible}}
 </style>
 <aside>
-<div class="brand"><div class="seal">三國</div><div><b>삼국지 지도</b><small>『삼국지연의』의 흐름을 따라 보는 지도</small></div></div>
+<div class="brand"><div class="seal">三國</div><div><b>삼국지 지도</b><small>『삼국지연의』의 흐름을 따라 보는 지도</small></div><button class="pbtn orgb" id="orgb">사진 정리</button></div>
 <div class="scroll" id="side"></div>
 <div class="foot">경계와 위치는 후한 말 기준의 대략적인 그림이며, 이야기는 소설 『삼국지연의』를 따릅니다. ← → 키로도 넘길 수 있어요.</div>
 </aside>
 <nav class="tl"><button class="nv" id="prev" aria-label="이전 단계">‹</button><div class="strip" id="strip"></div><button class="nv" id="next" aria-label="다음 단계">›</button></nav>
 </div>
 
+<div class="ov hide" id="ov" role="dialog" aria-modal="true" aria-label="인물 사진 정리"></div>
 <script>
 {
 const K=40,C=Math.cos(31*Math.PI/180),W=+(30*K*C).toFixed(1),H=22.5*K;
@@ -606,6 +630,30 @@ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 function tap(tg){const t=tg.closest&&tg.closest('[data-char],[data-city],[data-prov]');if(!t){closeCard();return}if(t.dataset.char){select(selC===t.dataset.char?null:t.dataset.char)}else if(t.dataset.city){card.dataset.id=t.dataset.city;cityCard(t.dataset.city)}else if(t.dataset.prov)provCard(t.dataset.prov)}
 new ResizeObserver(()=>{const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.h=vb.w*svg.clientHeight/svg.clientWidth;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;applyV()}).observe(svg);
 
+
+/* ---------- 인물 사진 정리: 사진 여러 장을 고른 뒤 이름을 눌러 짝짓기 ---------- */
+const ov=document.getElementById('ov'),GOF=f=>f==='liu'?'촉':(f==='cao'||f==='jin')?'위':f==='sun'?'오':'군웅';
+let Q=[],qi=0,va=.2,note='';
+const fileToPic=(file,v)=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=208;cv.height=248;const x=cv.getContext('2d'),r=Math.max(208/im.width,248/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(208-w)/2,(248-h)*v,w,h);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.85))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
+const setPic=(cid,u)=>{PIC[cid]=u;try{localStorage.setItem('sgpic:'+cid,u)}catch(e){}};
+function ovRender(){
+const cur=Q[qi],fin=Q.length&&qi>=Q.length,n=CH.filter(c=>getPic(c[0])).length;
+const names=['촉','위','오','군웅'].map(g=>`<h4>${g}</h4><div class="gr">${CH.filter(c=>GOF(c[3])===g).map(c=>{const pc=getPic(c[0]);return`<button class="nmc" data-cid="${c[0]}">${pc?`<img alt="" src="${pc}">`:'<i></i>'}${c[1]}</button>`}).join('')}</div>`).join('');
+ov.innerHTML=`<div class="ovin"><div class="ovh"><b>인물 사진 정리</b><span class="m">${note||`사진이 들어간 인물 ${n} / ${CH.length}`}</span><label class="pbtn">사진 고르기<input id="ovf" type="file" accept="image/*" multiple aria-label="사진 여러 장 고르기"></label><button class="pbtn" id="ovx">닫기</button></div>`+
+(!Q.length||fin?`<div class="ovemp"><p>${fin?'고른 사진을 모두 정리했어요.':'사진을 한꺼번에 여러 장 고른 다음,<br>한 장씩 보이면 알맞은 이름을 눌러 주세요.<br>파일 이름에 인물 이름(예: 관우)이 있으면 자동으로 짝지어요.'}</p><label class="pbtn big">${fin?'사진 더 고르기':'사진 여러 장 고르기'}<input id="ovf2" type="file" accept="image/*" multiple></label></div>`:
+`<div class="ovbody"><div class="ovimg"><div class="fr"><img alt="정리할 사진" src="${cur.url}"></div><div class="ovrow"><span>${qi+1} / ${Q.length}</span><span>얼굴 위치</span><button data-va=".05" aria-pressed="${va===.05}">위</button><button data-va=".2" aria-pressed="${va===.2}">조금 위</button><button data-va=".5" aria-pressed="${va===.5}">가운데</button><button data-nav="-1">이전</button><button data-nav="1">건너뛰기</button></div></div><div class="ovnm">${names}</div></div>`)+'</div>';
+}
+function ovOpen(){Q.forEach(q=>URL.revokeObjectURL(q.url));Q=[];qi=0;note='';ov.classList.remove('hide');ovRender()}
+function ovClose(){Q.forEach(q=>URL.revokeObjectURL(q.url));Q=[];ov.classList.add('hide');if(selC)side()}
+async function ovAdd(files){const fs=[...files].filter(f=>f.type.startsWith('image/'));let auto=0,rest=[];for(const f of fs){const c=CH.find(c=>f.name.includes(c[1]));if(c){try{setPic(c[0],await fileToPic(f,va));auto++;continue}catch(e){}}rest.push(f)}Q.forEach(q=>URL.revokeObjectURL(q.url));Q=rest.map(f=>({file:f,url:URL.createObjectURL(f)}));qi=0;note=auto?`이름이 맞는 ${auto}장은 자동으로 넣었어요`:'';ovRender()}
+document.getElementById('orgb').onclick=ovOpen;
+ov.addEventListener('change',e=>{if((e.target.id==='ovf'||e.target.id==='ovf2')&&e.target.files.length)ovAdd(e.target.files)});
+ov.addEventListener('click',async e=>{
+if(e.target.closest('#ovx')){ovClose();return}
+const v=e.target.closest('[data-va]');if(v){va=+v.dataset.va;ovRender();return}
+const nv=e.target.closest('[data-nav]');if(nv){qi=Math.max(0,Math.min(Q.length,qi+ +nv.dataset.nav));ovRender();return}
+const nm=e.target.closest('[data-cid]');if(nm&&Q[qi]){try{setPic(nm.dataset.cid,await fileToPic(Q[qi].file,va));note=CI[nm.dataset.cid].ko+' 저장!'}catch(err){note='이 사진은 읽지 못했어요'}qi++;ovRender()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.contains('hide'))ovClose()});
 fit();applyLy();drawStage();
 }
 </script>
