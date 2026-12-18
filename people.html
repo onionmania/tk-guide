@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>삼국지 인물 도감</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111816">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="삼국지 지도">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
 <style>
@@ -149,5 +155,6 @@ if(CI[h0]){sel=h0;document.body.classList.add('view');list2()}
 det();
 }
 </script>
+<script>if('serviceWorker'in navigator&&/^https?:/.test(location.protocol)){addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}</script>
 </body>
 </html>
