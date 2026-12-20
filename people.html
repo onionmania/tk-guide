@@ -89,13 +89,44 @@ h3{margin:26px 0 8px;font:900 18px/1.2 "Noto Serif KR",serif}
  .pic{max-width:300px;margin:0 auto}
  h1{font-size:30px}
 }
+
+/* 능력치 표 */
+.tblv{display:none;height:100dvh;flex-direction:column;background:var(--bg)}
+body.tb .app{display:none}body.tb .tblv{display:flex}
+.tbh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.tbh b{font:900 18px/1.2 "Noto Serif KR",serif}
+.tbh .sp{flex:1}
+.tbh a,.tbh button.bk2{border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;color:var(--tx);text-decoration:none;font-size:13px;background:none}
+.tbh a:hover,.tbh button.bk2:hover{border-color:var(--acc)}
+.tbf{display:flex;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.tbf button{min-height:34px;border-radius:999px;border:1px solid var(--line);background:none;padding:0 12px;font-size:13px}
+.tbf button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbf small{color:var(--mut);margin-left:auto}
+.tbw{flex:1;overflow:auto;min-height:0;-webkit-overflow-scrolling:touch}
+table.st{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+.st th,.st td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.st thead th{position:sticky;top:0;background:#1d2925;z-index:2;cursor:pointer;user-select:none;font-size:13px;color:var(--mut);border-bottom:2px solid var(--line)}
+.st thead th:hover{color:var(--tx)}
+.st thead th.on{color:var(--tx);background:#2a3a34}
+.st th .ar{display:inline-block;width:1em;color:var(--acc)}
+.st td.nm,.st th.nm{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}
+.st thead th.nm{z-index:3;background:#1d2925}
+.st tbody tr{cursor:pointer}.st tbody tr:hover td{background:#1a2420}
+.st tbody tr:hover td.nm{background:#1a2420}
+.st td.rk{color:var(--mut);font-size:12px;width:34px}
+.st td.nm b{font-weight:700}.st td.nm small{color:var(--mut);margin-left:6px;font-family:"Noto Serif KR",serif}
+.st td.fc i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.st td.v{font-weight:700;min-width:54px}
+.st td.v.hi{background:rgba(255,255,255,.04)}
+.st td.tt{font-weight:900}
+@media(max-width:820px){.st th,.st td{padding:7px 7px}}
 </style>
 </head>
 <body>
 <div class="app">
 <section class="list" aria-label="인물 목록">
  <div class="top">
-  <div class="brand"><div class="seal">三國</div><div><b>삼국지 인물 도감</b><small id="cnt"></small></div><a class="map" href="index.html">지도 보기</a></div>
+  <div class="brand"><div class="seal">三國</div><div><b>삼국지 인물 도감</b><small id="cnt"></small></div><a class="map" href="#table" id="totbl">📊 능력치 표</a><a class="map" href="index.html" style="margin-left:0">지도 보기</a></div>
   <input class="q" id="q" type="search" placeholder="이름 찾기 (예: 관우, 제갈)" aria-label="인물 이름 검색">
   <div class="tabs" id="tabs"></div>
  </div>
@@ -103,6 +134,11 @@ h3{margin:26px 0 8px;font:900 18px/1.2 "Noto Serif KR",serif}
 </section>
 <main class="det" id="det" aria-live="polite"></main>
 </div>
+<section class="tblv" id="tblv" aria-label="능력치 표">
+ <div class="tbh"><b>능력치 표</b><small style="color:var(--mut)">제목을 누르면 높은 순 ↔ 낮은 순으로 바뀌어요</small><span class="sp"></span><a href="index.html">지도 보기</a><button class="bk2" id="tbback">← 인물 도감</button></div>
+ <div class="tbf" id="tbf"></div>
+ <div class="tbw"><table class="st"><thead id="tbhd"></thead><tbody id="tbbd"></tbody></table></div>
+</section>
 <div class="zoom" id="zoom"><img alt=""></div>
 <script>
 {
@@ -151,6 +187,26 @@ $('zoom').onclick=()=>$('zoom').classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('on');if(e.target.id==='q'||!sel)return;const ids=[...document.querySelectorAll('.card')].map(b=>b.dataset.id),i=ids.indexOf(sel);const go=k=>{if(ids[k]){pick(ids[k]);document.querySelector('.card[data-id="'+ids[k]+'"]').scrollIntoView({block:'nearest'})}};if(e.key==='ArrowDown'||e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowUp'||e.key==='ArrowLeft')go(i-1)});
 const h0=(location.hash||'').slice(1);
 tabs();list();
+/* 능력치 표 */
+const TC=[['nm','이름'],['f','세력'],['0','통솔'],['1','무력'],['2','지력'],['3','정치'],['4','매력'],['t','합계']];
+let tk='t',td=-1,tg='전체';
+const trows=()=>CH.filter(c=>SS[c.id]&&(tg==='전체'||GOF(c.f)===tg)).map(c=>({c,s:SS[c.id],t:SS[c.id].reduce((a,b)=>a+b,0)}));
+function tbl(){
+ const R=trows(),ord={촉:0,위:1,오:2,군웅:3};
+ const val=r=>tk==='nm'?r.c.ko:tk==='f'?ord[GOF(r.c.f)]*100+(F[r.c.f][0]):tk==='t'?r.t:r.s[+tk];
+ R.sort((a,b)=>{const x=val(a),y=val(b);let d=typeof x==='string'?x.localeCompare(y,'ko'):x-y;if(!d)d=b.t-a.t||a.c.ko.localeCompare(b.c.ko,'ko');else d*=td;return d});
+ $('tbf').innerHTML=['전체',...GR].map(g=>`<button data-g="${g}" aria-pressed="${g===tg}">${g}</button>`).join('')+`<small>${R.length}명</small>`;
+ $('tbhd').innerHTML='<tr><th>#</th>'+TC.map(([k,l])=>`<th data-k="${k}" class="${k==='nm'?'nm ':''}${k===tk?'on':''}" aria-sort="${k===tk?(td<0?'descending':'ascending'):'none'}">${l}<span class="ar">${k===tk?(td<0?'▼':'▲'):''}</span></th>`).join('')+'</tr>';
+ $('tbbd').innerHTML=R.map((r,i)=>`<tr data-id="${r.c.id}"><td class="rk">${i+1}</td><td class="nm"><b>${r.c.ko}</b><small>${r.c.hz}</small></td><td class="fc"><i style="background:${col(r.c.f)}"></i>${GOF(r.c.f)}</td>${r.s.map((v,j)=>`<td class="v${tk==j?' hi':''}" style="color:${tier(v)}">${v}</td>`).join('')}<td class="v tt${tk==='t'?' hi':''}" style="color:${tier(Math.round(r.t/5))}">${r.t}</td></tr>`).join('');
+}
+function tview(on){document.body.classList.toggle('tb',on);if(on){tbl();try{history.replaceState(null,'','#table')}catch(e){}}else{try{history.replaceState(null,'',sel?'#'+sel:location.pathname)}catch(e){}}}
+$('totbl').addEventListener('click',e=>{e.preventDefault();tview(true)});
+$('tbback').addEventListener('click',()=>tview(false));
+$('tbhd').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;if(k===tk)td=-td;else{tk=k;td=(k==='nm'||k==='f')?1:-1}tbl()});
+$('tbf').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;tg=b.dataset.g;tbl()});
+$('tbbd').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;tview(false);pick(r.dataset.id)});
+if(location.hash==='#table')tview(true);
+
 if(CI[h0]){sel=h0;document.body.classList.add('view');list2()}
 det();
 }
